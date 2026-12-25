@@ -22,7 +22,7 @@
                 <i class="fa-solid fa-print"></i> Cetak
             </a>
             <a href="{{ route('admin.purchase-orders.export', $purchaseOrder) }}" class="btn btn-secondary">
-                <i class="fa-solid fa-file-csv"></i> Ekspor CSV
+                <i class="fa-solid fa-file-csv"></i> Ekspor Excel (.xlsx)
             </a>
             <a href="{{ route('admin.purchase-orders.index') }}" class="btn btn-secondary">
                 <i class="fa-solid fa-arrow-left"></i> Kembali

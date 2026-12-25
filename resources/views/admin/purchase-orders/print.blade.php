@@ -32,7 +32,7 @@
 <body>
     <div class="actions">
         <button type="button" onclick="window.print()">🖨️ Cetak</button>
-        <a href="{{ route('admin.purchase-orders.export', $purchaseOrder) }}">⬇️ Ekspor CSV</a>
+        <a href="{{ route('admin.purchase-orders.export', $purchaseOrder) }}">⬇️ Ekspor Excel (.xlsx)</a>
         <a href="{{ route('admin.purchase-orders.show', $purchaseOrder) }}">← Kembali</a>
     </div>
 

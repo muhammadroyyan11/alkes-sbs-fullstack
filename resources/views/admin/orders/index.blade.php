@@ -4,6 +4,9 @@
 @section('page-title', 'Pesanan')
 
 @section('content')
+<a class="btn btn-primary" href="{{ route('admin.orders.report') }}">Laporan Gabungan Online / POS</a>
+@include('admin.partials.date-range')
+<div class="mb-3"><a class="btn btn-success" href="{{ route('admin.orders.export', request()->query()) }}">Ekspor Excel (.xlsx)</a></div>
 {{-- ===== Ringkasan: apa yang harus diproses hari ini ===== --}}
 <div class="stats-grid">
     <a href="{{ route('admin.orders.index', ['filter' => 'need_process']) }}"
@@ -204,6 +207,8 @@ $('#datatable').DataTable({
         url: '{{ route("admin.orders.datatable") }}',
         data: function (d) {
             d.filter = activeFilter;
+            d.date_from = @json(request('date_from'));
+            d.date_to = @json(request('date_to'));
         }
     },
     order: [[1, 'desc']],

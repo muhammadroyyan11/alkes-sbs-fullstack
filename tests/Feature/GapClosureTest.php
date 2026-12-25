@@ -99,13 +99,14 @@ class GapClosureTest extends TestCase
             ->get(route('admin.purchase-orders.export', $po));
 
         $response->assertOk();
-        $this->assertStringContainsString('text/csv', (string) $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', (string) $response->headers->get('Content-Type'));
         $this->assertStringContainsString(
             'attachment',
             (string) $response->headers->get('Content-Disposition')
         );
 
-        $csv = $response->streamedContent();
+        $file=tempnam(sys_get_temp_dir(),'xlsx'); file_put_contents($file,$response->streamedContent());
+        $zip=new \ZipArchive; $zip->open($file); $csv=$zip->getFromName('xl/worksheets/sheet1.xml'); $zip->close(); unlink($file);
 
         $this->assertStringContainsString('PO-TEST-001', $csv);
         $this->assertStringContainsString('Produk Uji Gap', $csv);

@@ -4,6 +4,7 @@
 @section('page-title', 'Laporan Penjualan (POS)')
 
 @section('content')
+<a class="btn btn-primary" href="{{ route('admin.orders.report') }}">Laporan Gabungan Online / POS</a>
 <div class="stats-grid" style="margin-bottom:16px;">
     <div class="stat-card">
         <div class="stat-icon" style="background:#dc2626;"><i class="fa-solid fa-receipt"></i></div>
@@ -39,7 +40,7 @@
     <div class="card-header">
         <h5><i class="fa-solid fa-filter"></i> Filter</h5>
         <a href="{{ route('admin.pos.sales.export', request()->query()) }}" class="btn btn-sm btn-secondary">
-            <i class="fa-solid fa-file-csv"></i> Ekspor CSV
+            <i class="fa-solid fa-file-csv"></i> Ekspor Excel (.xlsx)
         </a>
     </div>
     <div class="card-body">

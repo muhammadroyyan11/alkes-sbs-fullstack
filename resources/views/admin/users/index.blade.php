@@ -4,6 +4,7 @@
 @section('page-title', 'Users')
 
 @section('content')
+<div class="mb-3"><a class="btn btn-success" href="{{ route('admin.users.export', request()->query()) }}">Ekspor Excel (.xlsx)</a></div>
 <div class="card">
     <div class="card-header">
         <h5>Daftar Pengguna</h5>

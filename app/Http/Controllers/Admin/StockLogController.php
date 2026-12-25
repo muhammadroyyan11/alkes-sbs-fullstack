@@ -12,6 +12,7 @@ class StockLogController extends Controller
 {
     public function index(Request $request)
     {
+        \App\Support\AdminDateRange::validate($request);
         $filters = [
             'type' => in_array($request->query('type'), ['in', 'out'], true) ? $request->query('type') : null,
             'status' => in_array($request->query('status'), [
@@ -32,6 +33,8 @@ class StockLogController extends Controller
         // orderColumn() di bawah.
         $query = StockMutation::with(['stock.product', 'stock.variant', 'creator', 'reference'])
             ->when(! $request->filled('order'), fn ($q) => $q->orderByDesc('created_at')->orderByDesc('id'));
+
+        \App\Support\AdminDateRange::apply($query, $request);
 
         if (in_array($request->query('type'), ['in', 'out'], true)) {
             $query->where('type', $request->query('type'));

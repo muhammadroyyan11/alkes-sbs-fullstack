@@ -4,6 +4,8 @@
 @section('page-title', 'Log Stok')
 
 @section('content')
+@include('admin.partials.date-range')
+<div class="mb-3"><a class="btn btn-success" href="{{ route('admin.stock-logs.export', request()->query()) }}">Ekspor Excel (.xlsx)</a></div>
 <div class="card">
     <div class="card-header">
         <h5><i class="fa-solid fa-arrow-right-arrow-left"></i> Log Keluar Masuk Barang</h5>
@@ -77,6 +79,8 @@ $('#datatable').DataTable({
         url: '{{ route("admin.stock-logs.datatable") }}',
         data: function (d) {
             d.type = logFilters.type;
+            d.date_from = @json(request('date_from'));
+            d.date_to = @json(request('date_to'));
             d.status = logFilters.status;
         }
     },

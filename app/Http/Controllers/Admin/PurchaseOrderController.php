@@ -134,35 +134,18 @@ class PurchaseOrderController extends Controller
     {
         $purchaseOrder->load('supplier', 'items.product', 'items.variant');
 
-        $fileName = 'PO-' . preg_replace('/[^A-Za-z0-9._-]/', '_', $purchaseOrder->po_number) . '.csv';
-
-        return response()->streamDownload(function () use ($purchaseOrder) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // BOM: Excel membaca UTF-8
-
-            fputcsv($out, ['No. PO', $purchaseOrder->po_number]);
-            fputcsv($out, ['Tanggal', $purchaseOrder->created_at->format('d/m/Y H:i')]);
-            fputcsv($out, ['Supplier', $purchaseOrder->supplier?->name ?? '-']);
-            fputcsv($out, ['Status', ucfirst($purchaseOrder->status)]);
-            fputcsv($out, ['Catatan', (string) ($purchaseOrder->notes ?? '')]);
-            fputcsv($out, []);
-            fputcsv($out, ['No', 'SKU', 'Produk', 'Varian', 'Jumlah', 'Harga', 'Subtotal']);
-
-            foreach ($purchaseOrder->items as $index => $item) {
-                fputcsv($out, [
-                    $index + 1,
-                    $item->variant?->sku ?? $item->product?->sku ?? '',
-                    $item->product?->name ?? '',
-                    $item->variant?->name ?? '',
-                    $item->quantity,
-                    $item->price,
-                    $item->subtotal,
-                ]);
+        return \App\Support\AdminExcel::rows(function () use ($purchaseOrder) {
+            yield ['No. PO',$purchaseOrder->po_number];
+            yield ['Tanggal',$purchaseOrder->created_at];
+            yield ['Supplier',$purchaseOrder->supplier?->name];
+            yield ['Status',$purchaseOrder->status];
+            yield ['Catatan',$purchaseOrder->notes];
+            yield ['No','SKU','Produk','Varian','Jumlah','Harga','Subtotal'];
+            foreach ($purchaseOrder->items as $index=>$item) {
+                yield [$index+1,$item->variant?->sku ?? $item->product?->sku,$item->product?->name,$item->variant?->name,$item->quantity,$item->price,$item->subtotal];
             }
-
-            fputcsv($out, ['', '', '', '', '', 'Total', $purchaseOrder->total]);
-            fclose($out);
-        }, $fileName, ['Content-Type' => 'text/csv; charset=UTF-8']);
+            yield ['Total',$purchaseOrder->total];
+        },['Purchase Order'],'purchase-order-'.$purchaseOrder->id);
     }
 
     public function send(PurchaseOrder $purchaseOrder)

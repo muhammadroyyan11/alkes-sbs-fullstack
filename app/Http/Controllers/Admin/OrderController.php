@@ -19,6 +19,7 @@ class OrderController extends Controller
 
     public function index(Request $request)
     {
+        \App\Support\AdminDateRange::validate($request);
         // Pastikan daftar tidak menampilkan pesanan yang sudah lewat batas bayar 30 menit.
         \App\Services\OrderExpiry::run();
         // Terapkan auto-complete pesanan terkirim (N hari) bila scheduler belum jalan.
@@ -49,7 +50,7 @@ class OrderController extends Controller
 
     public function datatable(Request $request)
     {
-        $query = Order::with('user');
+        $query = \App\Support\AdminDateRange::apply(Order::with('user'), $request);
         $this->applyFilter($query, $this->filterFrom($request));
 
         return DataTables::of($query)
@@ -88,7 +89,7 @@ class OrderController extends Controller
     /**
      * Batasi query pesanan sesuai filter ringkasan.
      */
-    protected function applyFilter($query, ?string $filter): void
+    public function applyFilter($query, ?string $filter): void
     {
         match ($filter) {
             'need_process' => $query->active()->where('payment_status', 'paid'),

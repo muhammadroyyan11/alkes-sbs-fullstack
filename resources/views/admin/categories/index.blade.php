@@ -4,6 +4,7 @@
 @section('page-title', 'Kategori Produk')
 
 @section('content')
+<div class="mb-3"><a class="btn btn-success" href="{{ route('admin.categories.export', request()->query()) }}">Ekspor Excel (.xlsx)</a></div>
 <div class="card">
     <div class="card-header">
         <h5>Daftar Kategori</h5>

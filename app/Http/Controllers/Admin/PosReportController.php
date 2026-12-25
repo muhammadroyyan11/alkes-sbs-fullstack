@@ -96,46 +96,14 @@ class PosReportController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $filters = $this->filters($request);
-        $sales = $this->baseQuery($filters)->with('user')->orderByDesc('sold_at')->get();
-
-        $range = $filters['label'];
-        $fileName = 'laporan-penjualan-pos-' . preg_replace('/[^A-Za-z0-9._-]/', '_', $range) . '.csv';
-
-        return response()->streamDownload(function () use ($sales) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // BOM: Excel membaca UTF-8
-
-            fputcsv($out, ['Invoice', 'Tanggal', 'Kasir', 'Pelanggan', 'Item', 'Subtotal', 'Diskon', 'Total', 'Bayar', 'Kembali', 'Pembayaran', 'Status', 'Catatan']);
-
-            foreach ($sales as $sale) {
-                fputcsv($out, [
-                    $sale->invoice,
-                    $sale->sold_at?->format('d/m/Y H:i'),
-                    $sale->user?->name ?? '-',
-                    $sale->customer_name ?? '-',
-                    $sale->items()->sum('quantity'),
-                    $sale->subtotal,
-                    $sale->discount,
-                    $sale->total,
-                    $sale->paid_amount,
-                    $sale->change_amount,
-                    PosSale::paymentMethodLabel($sale->payment_method),
-                    ucfirst($sale->status),
-                    (string) ($sale->notes ?? ''),
-                ]);
+        $query = $this->baseQuery($filters)->with('user')->withSum('items','quantity');
+        return \App\Support\AdminExcel::rows(function () use ($query) {
+            foreach ($query->orderBy('id')->lazy(500) as $sale) {
+                yield [$sale->invoice,$sale->sold_at,$sale->user?->name,$sale->customer_name,
+                    (int)$sale->items_sum_quantity,$sale->subtotal,$sale->discount,$sale->total,
+                    $sale->paid_amount,$sale->change_amount,$sale->payment_method,$sale->status,$sale->notes];
             }
-
-            fputcsv($out, []);
-            fputcsv($out, [
-                'TOTAL', '', '', '',
-                $sales->sum(fn ($sale) => $sale->items()->sum('quantity')),
-                $sales->sum('subtotal'),
-                $sales->sum('discount'),
-                $sales->sum('total'),
-            ]);
-
-            fclose($out);
-        }, $fileName, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        },['Invoice','Tanggal','Kasir','Pelanggan','Item','Subtotal','Diskon','Total','Bayar','Kembali','Pembayaran','Status','Catatan'],'laporan-pos');
     }
 
     /**
@@ -145,6 +113,7 @@ class PosReportController extends Controller
      */
     private function filters(Request $request): array
     {
+        \App\Support\AdminDateRange::validate($request);
         $range = (string) $request->query('range', '');
         $from = $request->query('date_from');
         $to = $request->query('date_to');

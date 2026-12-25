@@ -38,6 +38,26 @@ require __DIR__ . '/auth.php';
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
+    Route::get('products/import', [Admin\ProductImportController::class, 'index'])->name('products.import');
+    Route::get('products/import/template', [Admin\ProductImportController::class, 'template'])->name('products.import.template');
+    Route::post('products/import', [Admin\ProductImportController::class, 'store'])->middleware('throttle:10,1')->name('products.import.store');
+
+    Route::get('products/export', [Admin\AdminExportController::class, 'products'])->name('products.export');
+
+    Route::get('categories/export', [Admin\AdminExportController::class, 'categories'])->name('categories.export');
+    Route::get('variants/export', [Admin\AdminExportController::class, 'variants'])->name('variants.export');
+    Route::get('stocks/export', [Admin\AdminExportController::class, 'stocks'])->name('stocks.export');
+    Route::get('stock-opnames/export', [Admin\AdminExportController::class, 'stock_opnames'])->name('stock-opnames.export');
+    Route::get('users/export', [Admin\AdminExportController::class, 'users'])->name('users.export');
+    Route::get('suppliers/export', [Admin\AdminExportController::class, 'suppliers'])->name('suppliers.export');
+    Route::get('purchase-orders/export', [Admin\AdminExportController::class, 'purchase_orders'])->name('purchase-orders.export-list');
+    Route::get('purchase-receives/export', [Admin\AdminExportController::class, 'purchase_receives'])->name('purchase-receives.export');
+    Route::get('stock-logs/export', [Admin\AdminExportController::class, 'stock_logs'])->name('stock-logs.export');
+    Route::get('orders/export', [Admin\AdminExportController::class, 'orders'])->name('orders.export');
+
+    Route::get('orders/report/export', [Admin\SalesReportController::class, 'export'])->name('orders.report.export');
+    Route::get('orders/report', [Admin\SalesReportController::class, 'index'])->name('orders.report');
+
     // ── Datatable endpoints ──
     Route::get('products/datatable', [Admin\ProductController::class, 'datatable'])->name('products.datatable');
     Route::get('variants/datatable', [Admin\VariantController::class, 'datatable'])->name('variants.datatable');

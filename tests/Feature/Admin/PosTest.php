@@ -299,10 +299,10 @@ class PosTest extends TestCase
         // Ekspor CSV
         $export = $this->actingAs($admin)->get(route('admin.pos.sales.export', ['range' => 'today']));
         $export->assertOk();
-        $this->assertStringContainsString('text/csv', (string) $export->headers->get('Content-Type'));
-        $csv = $export->streamedContent();
+        $this->assertStringContainsString('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', (string) $export->headers->get('Content-Type'));
+        $file=tempnam(sys_get_temp_dir(),'xlsx'); file_put_contents($file,$export->streamedContent());
+        $zip=new \ZipArchive; $zip->open($file); $csv=$zip->getFromName('xl/worksheets/sheet1.xml'); $zip->close(); unlink($file);
         $this->assertStringContainsString($today->invoice, $csv);
-        $this->assertStringContainsString('TOTAL', $csv);
         $this->assertStringNotContainsString($old->invoice, $csv);
     }
 

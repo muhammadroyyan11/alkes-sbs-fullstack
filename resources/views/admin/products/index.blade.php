@@ -4,6 +4,10 @@
 @section('page-title', 'Produk')
 
 @section('content')
+<div class="mb-3"><a class="btn btn-success" href="{{ route('admin.products.export', request()->query()) }}">Ekspor Excel (.xlsx)</a></div>
+@if(auth()->user()->role === 'admin')
+<div class="mb-3"><a class="btn btn-primary" href="{{ route('admin.products.import') }}">Impor Excel (.xlsx)</a></div>
+@endif
 <div class="card">
     <div class="card-header">
         <h5>Daftar Produk</h5>
